@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Feed</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f9fafb;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-top: 20px;
+        }
+
+        form {
+            display: flex;
+            justify-content: center;
+            margin: 20px auto;
+        }
+
+        form label {
+            margin-right: 10px;
+            font-size: 16px;
+            color: #555;
+        }
+
+        form select {
+            padding: 8px 12px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        form select:focus {
+            border-color: #007bff;
+        }
+
+        .feed-container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        .post {
+            background: #fff;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e0e0e0;
+        }
+
+        .post p {
+            margin: 8px 0;
+            line-height: 1.5;
+            color: #555;
+        }
+
+        .post p strong {
+            font-size: 16px;
+            color: #333;
+        }
+
+        .post a {
+            text-decoration: none;
+            color: #007bff;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .post a:hover {
+            text-decoration: underline;
+        }
+
+        .likes {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #888;
+        }
+
+        .action-links {
+            margin-top: 10px;
+        }
+
+        .action-links a {
+            display: inline-block;
+            margin-right: 10px;
+            padding: 5px 10px;
+            background-color: #f4f4f4;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            color: #007bff;
+            text-align: center;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .action-links a:hover {
+            background-color: #007bff;
+            color: #fff;
+        }
+
+        img {
+        display: block;
+        margin: 10px auto;
+        border-radius: 8px;
+        max-width: 100%;
+        height: auto;
+    }
+
+    .post img {
+        border: 1px solid #ccc;
+        padding: 5px;
+        background: #fff;
+        max-height: 300px; /* Limit image height for better layout */
+    }
+
+    .comments-section {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #f1f1f1;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .comments-section .username {
+            font-weight: bold;
+            color: #007bff;
+            margin-bottom: 5px;
+        }
+
+        .comments-section .comment-content {
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #555;
+            line-height: 1.4;
+        }
+
+        .comments-section p {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>My Feed</h1> <br> <br>
+    <form method="post" action="/feed">
+        <label>Choose feed: </label>
+        <select onchange="this.form.submit()" name="option">
+            <option value="" disabled selected>Select</option>
+            <option value="explore">Explore</option>
+            <option value="friends">Friends</option>
+        </select>
+    </form>
+
+    <div class="feed-container">
+        <% if (option == "explore") { %>
+            <% for (let i = 0; i < users.length; i++) { %>
+                <% for (let j = 0; j < users[i].posts.length; j++) { %>
+                   <% if (users[i].posts[j].base64 == true) { %>
+                        <div class="post">
+                            <p><strong><%= users[i].username %></strong></p>
+                            <p><%= users[i].posts[j].date %></p>
+                            <img src="data:image/jpg;base64,<%=users[i].posts[j].content%>"></img>
+                            <p class="likes"><%= users[i].posts[j].likes.length %> Likes</p>
+                            <div class="action-links">
+                                    <% if (!(users[i].posts[j].likes.includes(data))) { %>
+                                        <a href="/likee/<%= users[i].posts[j]._id %>/<%= option %>">Like</a>
+                                    <% } else if (users[i].posts[j].likes.includes(data)) { %>
+                                        <a href="/unlikee/<%= users[i].posts[j]._id %>/<%= option %>">Unlike</a>
+                                    <% } %>
+                                <% if (data == users[i]._id) { %>
+                                    <a href="/edit/<%= users[i].posts[j]._id %>">Edit</a>
+                                    <a href="/delete/<%= users[i].posts[j]._id %>">Delete</a>
+                                <% } %>
+                                <a href="/comment/<%= users[i].posts[j]._id %><%= url %>">Comment</a>
+                                <% if (comment && comment.length > 0) { %>
+                                    <div class="comments-section">
+                                        <% comment.forEach(function(cmt) { %>
+                                            <% if (cmt.postID.toString() === users[i].posts[j]._id.toString()) { %>
+                                                <p class="username"><%= cmt.userID.username %></p>
+                                                <p class="comment-content"><%= cmt.content %></p>
+                                            <% } %>
+                                        <% }); %>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+                 <%   } else { %>
+                    <div class="post">
+                        <p><strong><%= users[i].username %></strong></p>
+                        <p><%= users[i].posts[j].date %></p>
+                        <p><%= users[i].posts[j].content %></p>
+                        <p class="likes"><%= users[i].posts[j].likes.length %> Likes</p>
+                        <div class="action-links">
+                            <% if (!(users[i].posts[j].likes.includes(data))) { %>
+                                <a href="/likee/<%= users[i].posts[j]._id %>/<%= option %>">Like</a>
+                            <% } else if (users[i].posts[j].likes.includes(data)) { %>
+                                <a href="/unlikee/<%= users[i].posts[j]._id %>/<%= option %>">Unlike</a>
+                            <% } %>
+                            <% if (data == users[i]._id) { %>
+                                <a href="/edit/<%= users[i].posts[j]._id %>">Edit</a>
+                                <a href="/delete/<%= users[i].posts[j]._id %>">Delete</a>
+                            <% } %>
+                            <a href="/comment/<%= users[i].posts[j]._id %><%= url %>">Comment</a>
+                            <% if (comment && comment.length > 0) { %>
+                                <div class="comments-section">
+                                    <% comment.forEach(function(cmt) { %>
+                                        <% if (cmt.postID.toString() === users[i].posts[j]._id.toString()) { %>
+                                            <p class="username"><%= cmt.userID.username %></p>
+                                            <p class="comment-content"><%= cmt.content %></p>
+                                        <% } %>
+                                    <% }); %>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                  <%  } %>
+                <% } %>
+            <% } %>
+        <% } else if (option == "friends") { %>
+            <% for (let i = 0; i < users.length; i++) { %>
+                <% if (user1.friends.includes(users[i]._id)) { %>
+                    <% for (let j = 0; j < users[i].posts.length; j++) { %>
+                        <% if (users[i].posts[j].base64 == true) { %>
+                            <div class="post">
+                                <p><strong><%= users[i].username %></strong></p>
+                                <p><%= users[i].posts[j].date %></p>
+                                <img src="data:image/jpg;base64,<%=users[i].posts[j].content%>"></img>
+                                <p class="likes"><%= users[i].posts[j].likes.length %> Likes</p>
+                                <div class="action-links">
+                                    <% if (!(users[i].posts[j].likes.includes(data))) { %>
+                                        <a href="/likee/<%= users[i].posts[j]._id %>/<%= option %>">Like</a>
+                                    <% } else if (users[i].posts[j].likes.includes(data)) { %>
+                                        <a href="/unlikee/<%= users[i].posts[j]._id %>/<%= option %>">Unlike</a>
+                                    <% } %>
+                                    <% if (data == users[i]._id) { %>
+                                        <a href="/edit/<%= users[i].posts[j]._id %>">Edit</a>
+                                        <a href="/delete/<%= users[i].posts[j]._id %>">Delete</a>
+                                    <% } %>
+                                    <a href="/comment/<%= users[i].posts[j]._id %><%= url %>">Comment</a>
+                                    <% if (comment && comment.length > 0) { %>
+                                        <div class="comments-section">
+                                            <% comment.forEach(function(cmt) { %>
+                                                <% if (cmt.postID.toString() === users[i].posts[j]._id.toString()) { %>
+                                                    <p class="username"><%= cmt.userID.username %></p>
+                                                    <p class="comment-content"><%= cmt.content %></p>
+                                                <% } %>
+                                            <% }); %>
+                                        </div>
+                                    <% } %>
+                                </div>
+                            </div>
+                     <%   } else { %>
+                        <div class="post">
+                            <p><strong><%= users[i].username %></strong></p>
+                            <p><%= users[i].posts[j].date %></p>
+                            <p><%= users[i].posts[j].content %></p>
+                            <p class="likes"><%= users[i].posts[j].likes.length %> Likes</p>
+                            <div class="action-links">
+                                <% if (!(users[i].posts[j].likes.includes(data))) { %>
+                                    <a href="/likee/<%= users[i].posts[j]._id %>/<%= option %>">Like</a>
+                                <% } else if (users[i].posts[j].likes.includes(data)) { %>
+                                    <a href="/unlikee/<%= users[i].posts[j]._id %>/<%= option %>">Unlike</a>
+                                <% } %>
+                                <% if (data == users[i]._id) { %>
+                                    <a href="/edit/<%= users[i].posts[j]._id %>">Edit</a>
+                                    <a href="/delete/<%= users[i].posts[j]._id %>">Delete</a>
+                                <% } %>
+                                <a href="/comment/<%= users[i].posts[j]._id %><%= url %>">Comment</a>
+                                <% if (comment && comment.length > 0) { %>
+                                    <div class="comments-section">
+                                        <% comment.forEach(function(cmt) { %>
+                                            <% if (cmt.postID.toString() === users[i].posts[j]._id.toString()) { %>
+                                                <p class="username"><%= cmt.userID.username %></p>
+                                                <p class="comment-content"><%= cmt.content %></p>
+                                            <% } %>
+                                        <% }); %>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+                   <%  } %>
+                    <% } %>
+                <% } %>
+            <% } %>
+        <% } %>
+    </div>
+</body>
+</html>

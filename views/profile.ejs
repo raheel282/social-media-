@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        header, form, div {
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        h1, h3 {
+            text-align: center;
+            color: #4CAF50;
+        }
+
+        img {
+            display: block;
+            margin: 10px auto;
+            border-radius: 50%;
+        }
+
+        a {
+            text-decoration: none;
+            color: #4CAF50;
+            margin-right: 10px;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        input[type="submit"] {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #45a049;
+        }
+
+        div {
+            margin-top: 20px;
+        }
+
+        div p {
+            margin: 5px 0;
+        }
+
+        .post {
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .post:last-child {
+            border-bottom: none;
+        }
+
+        img {
+        display: block;
+        margin: 10px auto;
+        border-radius: 8px;
+        max-width: 100%;
+        height: auto;
+    }
+
+    .post img {
+        border: 1px solid #ccc;
+        padding: 5px;
+        background: #fff;
+        max-height: 300px; /* Limit image height for better layout */
+    }
+
+    .comments-section {
+        margin-top: 10px;
+        padding: 10px;
+        background: #f9f9f9;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+    }
+
+    .comments-section p {
+        margin: 5px 0;
+        font-size: 14px;
+        color: #555;
+    }
+
+    .comments-section p.username {
+        font-weight: bold;
+        color: #333;
+    }
+
+    .comments-section p.comment-content {
+        margin-left: 10px;
+        padding-left: 10px;
+        border-left: 3px solid #4CAF50;
+        background: #f4f4f9;
+    }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Hello, <%= user.name %></h1>
+        <img src="/images/uploads/<%= user.profilepic %>" height="50" width="50" alt="Profile Picture">
+        <a href="/set">Set Profile Picture</a>
+        <a href="/logout">Logout</a>
+        <a href="/feed">My Feed</a>
+        <a href="/add">Add friend</a>
+        <a href="/request">Friend requests</a>
+        <a href="/myfriends">My friends</a>
+        <a href="/settings">Settings</a>
+    </header>
+
+    <form action="/post" method="post">
+        <h3>Add a Post</h3>
+        <textarea placeholder="What's on your mind?" name="content"></textarea>
+        <input type="submit" value="Post">
+    </form>
+
+    <form action="/postFile" method="post" enctype="multipart/form-data">
+        <h3>Post a photo</h3>
+        <input type="file" name="file">
+        <input type="submit" value="Post">
+    </form>
+
+    <div>
+        <h3>Your Posts</h3>
+        <% user.posts.forEach(function(post) { %>
+          <%  if (post.base64 == true) { %>
+            <div class="post">
+                <p><strong><%= user.username %></strong></p>
+                <p><%= post.date %></p>
+                <img src="data:image/jpg;base64,<%=post.content%>"></img>
+                <p><%= post.likes.length %> Likes</p>
+                <% if (!post.likes.includes(user._id)) { %>
+                    <a href="/like/<%= post._id %>">Like</a>
+                <% } else { %>
+                    <a href="/unlike/<%= post._id %>">Unlike</a>
+                <% } %>
+                <a href="/edit/<%= post._id %>">Edit</a>
+                <a href="/delete/<%= post._id %>">Delete</a>
+                <a href="/comment/<%= post._id %><%= url %>">Comment</a>
+                <% if (comment && comment.length > 0) { %>
+                    <p>comments</p>
+                    <div class="comments-section">
+                        <% comment.forEach(function(cmt) { %>
+                            <% if (cmt.postID.toString() === post._id.toString()) { %>
+                                <p class="username"><%= cmt.userID.username %></p>
+                                <p class="comment-content"><%= cmt.content %></p>
+                            <% } %>
+                        <% }); %>
+                    </div>
+                <% } %>
+            </div>
+          <%  } else { %>
+            <div class="post">
+                <p><strong><%= user.username %></strong></p>
+                <p><%= post.date %></p>
+                <p><%= post.content %></p>
+                <p><%= post.likes.length %> Likes</p>
+                <% if (!post.likes.includes(user._id)) { %>
+                    <a href="/like/<%= post._id %>">Like</a>
+                <% } else { %>
+                    <a href="/unlike/<%= post._id %>">Unlike</a>
+                <% } %>
+                <a href="/edit/<%= post._id %>">Edit</a>
+                <a href="/delete/<%= post._id %>">Delete</a>
+                <a href="/comment/<%= post._id %><%= url %>">Comment</a>
+                <% if (comment && comment.length > 0) { %>
+                    <p>comments</p>
+                    <div class="comments-section">
+                        <% comment.forEach(function(cmt) { %>
+                            <% if (cmt.postID.toString() === post._id.toString()) { %>
+                                <p class="username"><%= cmt.userID.username %></p>
+                                <p class="comment-content"><%= cmt.content %></p>
+                            <% } %>
+                        <% }); %>
+                    </div>
+                <% } %>
+            </div>
+      <%  } %>
+        <% }); %>
+    
+</body>
+</html> 

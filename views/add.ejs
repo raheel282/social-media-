@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friend Search</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+        h1 {
+            text-align: center;
+            margin: 20px 0;
+            color: #444;
+        }
+        form {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        input[type="text"] {
+            width: 200px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+        input[type="submit"] {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            background-color: #007BFF;
+            color: white;
+            cursor: pointer;
+        }
+        input[type="submit"]:hover {
+            background-color: #0056b3;
+        }
+        div {
+            text-align: center;
+            margin-top: 20px;
+        }
+        p {
+            font-size: 18px;
+            margin: 10px 0;
+        }
+        a {
+            text-decoration: none;
+            color: white;
+            background-color: #28a745;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        a:hover {
+            background-color: #218838;
+        }
+        a:visited {
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <h1>Search a Friend</h1> <br>
+    <form method="post" action="/search">
+        <input type="text" placeholder="Search username" name="username">
+        <input type="submit" value="Search">
+    </form> <br>
+
+    <div>
+        <% if (user2) { %>
+            <p><%= user2.username %></p> <br>
+            <% if (!(user1.friends.includes(user2._id))) { %>
+                <% if (user2.requestReceived.includes(user1._id)) { %>
+                    <a href="/addFriend/<%= user2._id %>">Delete request</a>
+                <% } else { %>
+                    <a href="/addFriend/<%= user2._id %>">Send request</a>
+                <% } %>
+            <% } else { %>
+                <p>Already friends</p>
+            <% } %>
+        <% } %>
+    </div>
+</body>
+</html>

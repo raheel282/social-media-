@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friend Requests</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+
+        h1 {
+            text-align: center;
+            color: #444;
+        }
+
+        .friend-request {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .friend-request p {
+            font-size: 18px;
+            margin: 0 0 10px;
+        }
+
+        .friend-request a {
+            text-decoration: none;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-right: 10px;
+            font-size: 14px;
+        }
+
+        .friend-request a.accept {
+            background-color: #4CAF50;
+        }
+
+        .friend-request a.remove {
+            background-color: #f44336;
+        }
+
+        .friend-request a:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <h1>Friend Requests</h1>
+    <% for (let i = 0; i < users.length; i++) { %>
+        <% for (let j = 0; j < user.requestReceived.length; j++) { %>
+            <% if (users[i]._id == user.requestReceived[j] && !(user.friends.includes(users[i]._id))) { %>
+                <div class="friend-request">
+                    <p><%= users[i].username %></p>
+                    <a href="/accept/<%= users[i]._id %>" class="accept">Accept</a>
+                    <a href="/remove/<%= users[i]._id %>" class="remove">Delete</a>
+                </div>
+           <% } %>
+        <% } %>
+    <% } %>
+</body>
+</html>
